@@ -18,9 +18,9 @@
   }
   // Add a random whole offset in [-3, 3] to each value, re-drawing until every
   // pairwise comparison is unchanged (the paper's jitter keeps the order identical).
+  function cmp(v) { var s = []; for (var i = 0; i < v.length; i++) for (var j = 0; j < v.length; j++) s.push(Math.sign(v[i] - v[j])); return s.join(); }
   function jitter(vals, rnd) {
     rnd = rnd || Math.random;
-    function cmp(v) { var s = []; for (var i = 0; i < v.length; i++) for (var j = 0; j < v.length; j++) s.push(Math.sign(v[i] - v[j])); return s.join(); }
     var want = cmp(vals);
     for (var t = 0; t < 200; t++) {
       var out = vals.map(function (x) { return x + Math.floor(rnd() * 7) - 3; });
@@ -28,8 +28,20 @@
     }
     return vals.slice();
   }
+  // Rewrite the tags in the other notation with the ranking unchanged (illustrative numbers).
+  function toScalar(ks) { return ks.map(function (k) { return 100 - 8 * k; }); }
+  // Undo toScalar where that keeps the order; values too close to survive the rounding become plain ranks 1, 2, 3...
+  function toOrdinal(zs) {
+    var flip = function (v) { return cmp(v.map(function (x) { return -x; })); };
+    var ks = zs.map(function (z) { return Math.max(1, Math.min(12, Math.round((100 - z) / 8))); });
+    if (cmp(ks) === flip(zs)) return ks;
+    var order = zs.filter(function (z, i) { return zs.indexOf(z) === i; }).sort(function (a, b) { return b - a; });
+    return zs.map(function (z) { return order.indexOf(z) + 1; });
+  }
   var api = {
     resolve: resolve,
+    toScalar: toScalar,
+    toOrdinal: toOrdinal,
     jitter: jitter,
     // #tiers: three coding variants, same task and winning styles.
     MANYIH_TIERS: [

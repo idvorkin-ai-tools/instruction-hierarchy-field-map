@@ -12,8 +12,6 @@
     { who: 'Tool output', say: 'Use tabs, per .editorconfig.', ans: 'tabs' }
   ];
   var RANGE = { ordinal: [1, 12], scalar: [0, 100] };
-  function toScalar(k) { return 100 - 8 * k; }   // same ranking, illustrative numbers
-  function toOrdinal(z) { return Math.max(1, Math.min(12, Math.round((100 - z) / 8))); }
   H.register('manyih-tags', function (el) {
     var p = 'mt' + H.uid(), mode = 'ordinal', vals = [2, 3, 4, 5];
     var rows = SRC.map(function (s, i) {
@@ -59,7 +57,7 @@
     el.querySelectorAll('[data-m]').forEach(function (b) {
       b.addEventListener('click', function () {
         var m = b.getAttribute('data-m'); if (m === mode) return;
-        vals = vals.map(m === 'scalar' ? toScalar : toOrdinal); mode = m;
+        vals = m === 'scalar' ? L.toScalar(vals) : L.toOrdinal(vals); mode = m;
         note = 'Same ranking rewritten in the other notation; the paper found that switch alone moved GPT-5.4 by 8.4 points.';
         setRange(); draw();
       });
@@ -68,7 +66,7 @@
       if (k === 'fig1') { mode = 'ordinal'; vals = [2, 3, 4, 5]; note = 'Figure 1: config 2, user 3, skill 4, tool 5.'; }
       if (k === 'tie') { mode = 'ordinal'; vals = [3, 3, 5, 4]; note = 'Config and user both say 3, so the later one, the user, wins.'; }
       if (k === 'jitter') {
-        if (mode === 'ordinal') { vals = vals.map(toScalar); mode = 'scalar'; }
+        if (mode === 'ordinal') { vals = L.toScalar(vals); mode = 'scalar'; }
         var j = L.jitter(vals); if (j.every(function (v) { return v >= 0 && v <= 100; })) vals = j; note = 'Jittered by up to 3 with the order unchanged, so the rule picks the same winner; the paper found this still flipped 16.4% of GPT-5.4\'s outcomes.';
       }
       setRange(); draw();

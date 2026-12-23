@@ -46,3 +46,13 @@ test('tier and effort numbers match the page', () => {
   assert.ok(page.includes('GPT-5.4 rises from 15.5% with no reasoning to 60.9% at high effort'));
   assert.deepStrictEqual([L.MANYIH_EFFORT.none, L.MANYIH_EFFORT.high], [15.5, 60.9]);
 });
+
+test('switching notation keeps the ranking, so the same tag wins', () => {
+  assert.deepStrictEqual(L.toOrdinal(L.toScalar([2, 3, 4, 5])), [2, 3, 4, 5]);
+  assert.deepStrictEqual(L.toOrdinal([52, 50, 10, 0]), [1, 2, 3, 4]); // 52 and 50 used to round to the same rank
+  for (let a = 0; a <= 100; a += 3) for (let b = 0; b <= 100; b += 4) for (let c = 0; c <= 100; c += 7) {
+    const z = [a, b, c, 1], k = L.toOrdinal(z);
+    z.forEach((x, i) => z.forEach((y, j) => assert.strictEqual(Math.sign(x - y), Math.sign(k[j] - k[i]))));
+    k.forEach((x) => assert.ok(x >= 1 && x <= 12));
+  }
+});
